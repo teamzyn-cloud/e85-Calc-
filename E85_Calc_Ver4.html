@@ -188,6 +188,7 @@ uses.forEach(b=>b.onclick=()=>{
  if(eth===null)return;
  const nb=els[b.dataset.k][0][1];nb.value=eth;nb.oninput();
 });
+const uid=h=>'0000'+h+'-0000-1000-8000-00805f9b34fb';
 let dev,lines=[];
 function log(t){lines.push(t);lines=lines.slice(-200);$('log').textContent=lines.join('\n');$('log').scrollTop=1e9}
 const show_=v=>{const a=[...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)];return 'hex '+a.map(n=>n.toString(16).padStart(2,'0')).join(' ')+' | text '+a.map(n=>n>31&&n<127?String.fromCharCode(n):'.').join('')};
@@ -195,11 +196,11 @@ $('bt').onclick=async()=>{
  if(!navigator.bluetooth){$('rd').textContent='Use the Bluefy browser';log('This browser has no Bluetooth access.');return}
  try{
   if(dev&&dev.gatt.connected)dev.gatt.disconnect();
-  dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'SPOOL'}],optionalServices:[0xfff0]});
+  dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[uid('fff0')]});
   dev.addEventListener('gattserverdisconnected',()=>{setReading(null);log('Disconnected.')});
   buf='';setReading(null);$('rd').textContent='Connecting\u2026';
   const server=await dev.gatt.connect();
-  const c=await (await server.getPrimaryService(0xfff0)).getCharacteristic(0xfff1);
+  const c=await (await server.getPrimaryService(uid('fff0'))).getCharacteristic(uid('fff1'));
   c.addEventListener('characteristicvaluechanged',e=>{log(show_(e.target.value).replace(/^.*text /,''));feed(e.target.value)});
   await c.startNotifications();
   log('Connected to '+dev.name);$('rd').textContent='Waiting\u2026';
